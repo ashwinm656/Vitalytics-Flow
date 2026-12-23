@@ -1,4 +1,4 @@
-"""Vitalytics Flow. Single private workspace, one server process."""
+"""Vitalytics Flow. Single workspace with optional public demo mode."""
 
 import asyncio
 import csv
@@ -27,19 +27,34 @@ from reports import brief
 from team_api import clear_reviews, revision
 from team_api import router as team_router
 
-password = os.getenv("WORKSPACE_PASSWORD", "")
+public_demo = os.getenv("PUBLIC_DEMO", "").strip().lower() == "true"
+password = "" if public_demo else os.getenv("WORKSPACE_PASSWORD", "")
 production = os.getenv("PRODUCTION", "false").lower() == "true"
 ticket = secrets.token_urlsafe(32)
-if (production or os.getenv("BIND_HOST", "127.0.0.1") not in ("localhost", "127.0.0.1")) and len(
-    password
-) < 16:
-    raise RuntimeError("Set WORKSPACE_PASSWORD to 16+ characters before hosting.")
+hosted = production or os.getenv("BIND_HOST", "127.0.0.1") not in ("localhost", "127.0.0.1")
+if hosted and not public_demo and len(password) < 16:
+    raise RuntimeError("Set WORKSPACE_PASSWORD to 16+ characters or set PUBLIC_DEMO=true.")
 
 
 @asynccontextmanager
 async def lifespan(app):
-    storage.init()
-    yield
+    if not public_demo:
+        storage.init()
+        yield
+        return
+
+    # Use a fresh copy of the bundled data. Never expose the private import database.
+    original = storage.STATE, storage.DEMO, storage.ACTIVE
+    with tempfile.TemporaryDirectory(prefix="flow-demo-") as folder:
+        try:
+            storage.STATE = Path(folder)
+            storage.DEMO = storage.STATE / "iowa-v1.db"
+            storage.ACTIVE = storage.STATE / "import.db"
+            storage.init()
+            yield
+        finally:
+            clear_reviews()
+            storage.STATE, storage.DEMO, storage.ACTIVE = original
 
 
 app = FastAPI(
@@ -108,6 +123,8 @@ class Login(Strict):
 
 @app.post("/api/login")
 def login(body: Login):
+    if public_demo:
+        return {"ok": True}
     if not secrets.compare_digest(password.encode(), body.password.encode()):
         return error("Incorrect password.", 401)
     r = JSONResponse({"ok": True})
@@ -142,6 +159,8 @@ def overview(day: str | None = None):
 
 @app.post("/api/import")
 async def upload(req: Request, fill: bool = False):
+    if public_demo:
+        return error("Uploads are disabled in the public demo.", 403)
     if not storage.WRITE.acquire(False):
         return error("Another import is active.", 409)
     try:
@@ -161,6 +180,8 @@ async def upload(req: Request, fill: bool = False):
 
 @app.post("/api/reset")
 def reset():
+    if public_demo:
+        return error("Reset is disabled in the public demo.", 403)
     with storage.WRITE:
         storage.ACTIVE.unlink(missing_ok=True)
         clear_reviews()
@@ -227,6 +248,8 @@ def ask(b: Ask):
 
 @app.post("/api/report")
 def report(p: Scenario, archive: bool = False):
+    if public_demo and archive:
+        return error("Use Download PDF in the public demo.", 403)
     data = storage.summary(p.day)
     payload = brief(simulate(data, p), data)
     if archive:
