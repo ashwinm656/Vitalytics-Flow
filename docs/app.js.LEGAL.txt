@@ -1,0 +1,64 @@
+Bundled license information:
+
+lucide/dist/esm/defaultAttributes.js:
+lucide/dist/esm/createElement.js:
+lucide/dist/esm/icons/activity.js:
+lucide/dist/esm/icons/arrow-down-to-line.js:
+lucide/dist/esm/icons/arrow-right.js:
+lucide/dist/esm/icons/arrow-up-right.js:
+lucide/dist/esm/icons/bed-double.js:
+lucide/dist/esm/icons/book-open.js:
+lucide/dist/esm/icons/box.js:
+lucide/dist/esm/icons/calendar-days.js:
+lucide/dist/esm/icons/chart-column.js:
+lucide/dist/esm/icons/chart-no-axes-combined.js:
+lucide/dist/esm/icons/check.js:
+lucide/dist/esm/icons/chevron-down.js:
+lucide/dist/esm/icons/chevron-right.js:
+lucide/dist/esm/icons/circle-question-mark.js:
+lucide/dist/esm/icons/clock-3.js:
+lucide/dist/esm/icons/cloud.js:
+lucide/dist/esm/icons/database.js:
+lucide/dist/esm/icons/download.js:
+lucide/dist/esm/icons/file-text.js:
+lucide/dist/esm/icons/flask-conical.js:
+lucide/dist/esm/icons/heart-pulse.js:
+lucide/dist/esm/icons/hospital.js:
+lucide/dist/esm/icons/house.js:
+lucide/dist/esm/icons/info.js:
+lucide/dist/esm/icons/key-round.js:
+lucide/dist/esm/icons/layers.js:
+lucide/dist/esm/icons/log-out.js:
+lucide/dist/esm/icons/menu.js:
+lucide/dist/esm/icons/mouse-pointer-2.js:
+lucide/dist/esm/icons/notebook-text.js:
+lucide/dist/esm/icons/panel-left.js:
+lucide/dist/esm/icons/pause.js:
+lucide/dist/esm/icons/play.js:
+lucide/dist/esm/icons/rotate-ccw.js:
+lucide/dist/esm/icons/search.js:
+lucide/dist/esm/icons/send.js:
+lucide/dist/esm/icons/settings-2.js:
+lucide/dist/esm/icons/sliders-horizontal.js:
+lucide/dist/esm/icons/sparkles.js:
+lucide/dist/esm/icons/upload.js:
+lucide/dist/esm/icons/users-round.js:
+lucide/dist/esm/icons/waypoints.js:
+lucide/dist/esm/icons/x.js:
+lucide/dist/esm/icons/zoom-in.js:
+lucide/dist/esm/icons/zoom-out.js:
+lucide/dist/esm/lucide.js:
+  /**
+   * @license lucide v0.544.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+
+three/build/three.core.js:
+three/build/three.module.js:
+  /**
+   * @license
+   * Copyright 2010-2025 Three.js Authors
+   * SPDX-License-Identifier: MIT
+   */

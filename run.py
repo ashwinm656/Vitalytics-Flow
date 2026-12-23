@@ -15,6 +15,7 @@ import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
@@ -37,6 +38,7 @@ if hosted and not public_demo and len(password) < 16:
     raise RuntimeError("Set WORKSPACE_PASSWORD to 16+ characters or set PUBLIC_DEMO=true.")
 
 
+PAGES_ORIGIN = "https://ashwinm656.github.io"
 visitors = {}
 
 
@@ -47,7 +49,8 @@ def session_for(req):
         if not item.busy and now - item.last >= 3600:
             item.path.unlink(missing_ok=True)
             del visitors[key]
-    key = req.cookies.get("flow_session")
+    key = (req.headers.get("x-flow-session") if req.headers.get("origin") == PAGES_ORIGIN
+           else req.cookies.get("flow_session"))
     if key not in visitors:
         if len(visitors) >= 256:
             return None, None
@@ -96,7 +99,8 @@ async def access(req: Request, next_handler):
         if not production and req.url.hostname not in ("127.0.0.1", "localhost", "testserver"):
             return error("Unknown host.", 403)
         origin = req.headers.get("origin")
-        if origin and urlparse(origin).netloc != req.headers.get("host"):
+        pages_request = public_demo and origin == PAGES_ORIGIN
+        if origin and not pages_request and urlparse(origin).netloc != req.headers.get("host"):
             return error("Origin mismatch.", 403)
         if (
             password
@@ -129,7 +133,9 @@ async def access(req: Request, next_handler):
             storage.visitor.reset(token)
             session.busy -= 1
             session.last = time.monotonic()
-    if session is not None:
+    if session is not None and req.headers.get("origin") == PAGES_ORIGIN:
+        res.headers["X-Flow-Session"] = key
+    elif session is not None:
         res.set_cookie("flow_session", key, httponly=True, secure=production,
                        samesite="strict", max_age=3600)
     res.headers.update(
@@ -141,6 +147,18 @@ async def access(req: Request, next_handler):
         }
     )
     return res
+
+
+# The Pages site uses a per-tab token because cross-site cookies may be blocked.
+# Install outside the access middleware so the browser can preflight requests.
+if public_demo:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[PAGES_ORIGIN],
+        allow_methods=["GET", "POST"],
+        allow_headers=["X-Flow", "X-Flow-Session", "Content-Type"],
+        expose_headers=["X-Flow-Session"],
+    )
 
 
 @app.exception_handler(RequestValidationError)

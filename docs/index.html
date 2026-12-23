@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-api="https://vitalytics-flow.onrender.com">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#087e74" />
+    <link rel="preload" href="./example.json" as="fetch" crossorigin>
+    <title>Vitalytics Flow | Emergency department</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./ui.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <aside></aside>
+      <main>
+        <header></header>
+        <div id="connection" role="status">Opening the public example…</div>
+        <section id="view">
+          <div class="loading">Opening the workspace…</div>
+        </section>
+      </main>
+    </div>
+    <dialog></dialog>
+    <div id="notice" role="status"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

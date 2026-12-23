@@ -191,15 +191,31 @@ function modal(h, content, locked = false) {
   };
   if (!d.open) d.showModal();
 }
-async function api(path, body, raw = false) {
-  const r = await fetch("/api/" + path, {
+const backend = document.documentElement.dataset.api || "";
+const sessionKey = "vitalytics-flow-session";
+let session = "", preview = Boolean(backend);
+if (backend) {
+  try { session = sessionStorage.getItem(sessionKey) || ""; } catch {}
+}
+function remember(value) {
+  if (!backend || !value) return;
+  session = value;
+  try { sessionStorage.setItem(sessionKey, value); } catch {}
+}
+async function api(path, body, raw = false, startup = false) {
+  if (preview && !startup) throw Error("The server is starting. Please try again shortly.");
+  const r = await fetch(backend + "/api/" + path, {
+    ...(backend ? {credentials:"omit", cache:"no-store"} : {}),
+    ...(startup ? {signal: AbortSignal.timeout(80000)} : {}),
     method: body === undefined ? "GET" : "POST",
     headers: {
       "X-Flow": "1",
+      ...(session ? {"X-Flow-Session": session} : {}),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  remember(r.headers.get("X-Flow-Session"));
   if (!r.ok) {
     const err = await r.json().catch(() => ({}));
     if (r.status === 401 && path !== "login") signIn();
@@ -263,7 +279,7 @@ async function refresh(date) {
 }
 function sidebar() {
   $("aside").innerHTML =
-    `<div class="brand"><img src="/mark.svg" alt="">Vitalytics<span class="flowtag">Flow</span>${toggle("closemenu", "X", "Close menu", "mobile")}</div>
+    `<div class="brand"><img src="./mark.svg" alt="">Vitalytics<span class="flowtag">Flow</span>${toggle("closemenu", "X", "Close menu", "mobile")}</div>
  <nav>${Object.entries(pages)
    .filter(([k]) => k !== "settings")
    .map(
@@ -271,7 +287,7 @@ function sidebar() {
        `${j === 0 ? '<span class="label">Workspace</span>' : j === 4 ? '<span class="label">Tools</span>' : ""}<a href="#${key}" class="${key === page() ? "active" : ""}" ${key === page() ? 'aria-current="page"' : ""}>${icon(i, 19)}${label}</a>`,
    )
    .join("")}</nav>
- <div class="sidebottom"><div class="cloudstate"><div class="row">${icon("Cloud", 17)}<b>Hosted AI</b></div><p>${config.services[state.provider].configured ? names[state.provider] + " key configured" : "One chat key enables the team and copilot."}</p><a class="plain" style="padding:0" href="#settings">Manage APIs ${icon("ArrowRight", 14)}</a></div>
+ <div class="sidebottom"><div class="cloudstate"><div class="row">${icon("Cloud", 17)}<b>Hosted AI</b></div><p>${preview ? "Connecting to the server…" : config.services[state.provider].configured ? names[state.provider] + " key configured" : "One chat key enables the team and copilot."}</p><a class="plain" style="padding:0" href="#settings">Manage APIs ${icon("ArrowRight", 14)}</a></div>
  <a class="${page() === "settings" ? "active" : ""}" href="#settings">${icon("Settings2")} Connections</a>
  ${config.locked ? btn("logout", "Sign out", "LogOut") : ""}
  <div class="credit" aria-label="Developed by Ashwin Mullidaran">Developed by <b>Ashwin Mullidaran</b></div></div>`;
@@ -661,7 +677,7 @@ function dataView() {
     `<div class="grid2"><div class="panel stack">${heading("Import a CSV", pill("Up to 500 MB", "gray"))}
  <div class="upload" id="drop">${icon("Upload", 26)}<b>Drop your CSV here</b><p>Comma-separated · UTF-8</p><label class="btn primary">Choose file<input id="upload" type="file" accept=".csv,text/csv"></label><progress hidden class="progress" max="100"></progress><small id="progress"></small></div>
  <label class="row"><input type="checkbox" id="fill" style="min-height:auto">Count empty visit hours as zero on recorded days</label><p>Enable only for complete visit logs. Use de-identified records only. A successful import replaces the active dataset in this workspace. Raw files are removed after processing. Aggregated counts remain until reset.</p>
- <div class="row"><a href="/hourly-template.csv" download class="plain">${icon("Download", 15)}Hourly template</a><a href="/visits-template.csv" download class="plain">${icon("Download", 15)}Visit template</a></div>
+ <div class="row"><a href="./hourly-template.csv" download class="plain">${icon("Download", 15)}Hourly template</a><a href="./visits-template.csv" download class="plain">${icon("Download", 15)}Visit template</a></div>
  <details><summary>File format and validation</summary><p>Fictional template rows demonstrate the formats. Use ISO dates and 24-hour times in a single timezone. Hourly data needs timestamp and arrivals, one count on each hour. Optional wait_minutes is the mean for all visits in that hour. Include zero counts.</p><p>Visit data needs arrival_time. Optional columns include provider_time, departure_time, age, admitted and left_unseen. Flags use 0 or 1. Empty hours remain missing unless you choose to count them as zero. Use hourly files to record zero arrivals explicitly.</p></details></div>
  <div class="panel stack">${heading("Current workspace", pill(src()))}<div><h2>${num(m.arrivals)} arrivals</h2><p>${num(m.rows)} rows · ${num(m.hours)} recorded hours ${m.filled ? " · " + num(m.filled) + " zeros added" : ""}</p><p>${dateLabel(m.first.slice(0, 10))} – ${dateLabel(m.last.slice(0, 10))}</p></div>
  <p>${demo() ? "Arrival counts come from an Iowa emergency department. Cohorts come from a separate CDC survey. Neither source represents a Dallas hospital." : "Only the imported aggregates are active. Restore public data to remove this import."}</p>
@@ -696,7 +712,9 @@ function render() {
   cleanup?.();
   cleanup = null;
   sidebar();
-  const view = {
+  const view = preview && ["team","settings","copilot"].includes(page())
+    ? '<div class="panel"><h2>' + pages[page()][0] + '</h2><p>Waiting for the server to check available AI connections. You can explore the historical example in the meantime.</p><a class="plain" href="#twin">Open digital twin</a></div>'
+    : {
     home,
     dashboard,
     twin,
@@ -710,6 +728,11 @@ function render() {
     `<div class="page">${view}<div class="foot">Vitalytics Flow · Emergency department operations · Educational use only</div></div>`;
   $("aside").classList.remove("open");
   mount();
+  if (preview) {
+    document.querySelectorAll("#date,#view input:not(#minute),#view textarea,#view select:not(#speed),#view button").forEach(el => {
+      if (!["play","plus","minus","resetcam","base","plan"].includes(el.dataset.act)) el.disabled = true;
+    });
+  }
   if ($("#drop")) {
     $("#drop").ondragover = (e) => e.preventDefault();
     $("#drop").ondrop = (e) => {
@@ -749,6 +772,7 @@ async function switchDataset() {
   render();
 }
 function upload(file) {
+  if (preview) return toast("Please wait for the server before uploading.");
   if (!file) return;
   if ($("#upload")) $("#upload").value = "";
   if (
@@ -772,8 +796,9 @@ function upload(file) {
     try {
       await new Promise((ok, fail) => {
         const x = new XMLHttpRequest();
-        x.open("POST", "/api/import?fill=" + Boolean($("#fill")?.checked));
+        x.open("POST", backend + "/api/import?fill=" + Boolean($("#fill")?.checked));
         x.setRequestHeader("X-Flow", "1");
+        if (session) x.setRequestHeader("X-Flow-Session", session);
         x.setRequestHeader("Content-Type", "text/csv");
         x.responseType = "json";
         x.upload.onprogress = (e) => {
@@ -785,6 +810,7 @@ function upload(file) {
         };
         x.onerror = () => fail(Error("Upload interrupted. Check the server."));
         x.onload = () => {
+          remember(x.getResponseHeader("X-Flow-Session"));
           if (x.status === 401) signIn();
           x.status === 200
             ? ok()
@@ -1122,7 +1148,47 @@ window.addEventListener("hashchange", () => {
   render();
   scrollTo(0, 0);
 });
+async function openPages() {
+  const banner = document.getElementById("connection");
+  let ready = false;
+  const sample = fetch("./example.json").then(r=>r.json()).then(data=>{
+    if (ready) return;
+    config = data.config;
+    overview = data.overview;
+    result = data.result;
+    render();
+  }).catch(()=>{});
+  async function connect() {
+    banner.textContent = "Public data preview · Connecting to Render. Uploads, AI and new simulations will unlock automatically.";
+    try {
+      // Wake the service with a simple GET before sending a preflight request.
+      const health = await fetch(backend + "/health", {
+        cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(85000)
+      });
+      if (!health.ok || !(await health.json()).ready) throw Error("Server is starting");
+      const connection = await api("status", undefined, false, true);
+      if (!session || connection.locked) throw Error("Public demo unavailable");
+      const current = await api("overview", undefined, false, true);
+      const valid = current.day.hours === 24 && current.day.arrivals > 0 && current.day.arrivals <= 2000;
+      const currentPlan = valid ? await api("simulate", {day: current.day.day}, false, true) : null;
+      ready = true;
+      config = connection;
+      state.provider = chatIds.includes(config.default) ? config.default : "groq";
+      overview = current;
+      result = currentPlan;
+      preview = false;
+      render();
+      banner.hidden = true;
+    } catch {
+      await sample;
+      banner.innerHTML = 'Server unavailable · <button type="button">Retry connection</button> · <a href="https://vitalytics-flow.onrender.com/">Open on Render</a>';
+      banner.querySelector("button").onclick = connect;
+    }
+  }
+  await connect();
+}
 async function start() {
+  if (backend) return openPages();
   try {
     config = await api("status");
     state.provider = chatIds.includes(config.default) ? config.default : "groq";
