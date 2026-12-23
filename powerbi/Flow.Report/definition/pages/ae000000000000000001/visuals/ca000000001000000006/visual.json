@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "ca000000001000000006",
+  "position": {
+    "x": 18,
+    "y": 454,
+    "width": 1242,
+    "height": 250,
+    "z": 6000,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Demand.Month",
+              "nativeQueryRef": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Hour"
+                }
+              },
+              "queryRef": "Demand.Hour",
+              "nativeQueryRef": "Hour"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Arrivals"
+                }
+              },
+              "queryRef": "Demand.Arrivals",
+              "nativeQueryRef": "Arrivals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Hours observed"
+                }
+              },
+              "queryRef": "Demand.Hours observed",
+              "nativeQueryRef": "Hours observed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Arrivals per hour"
+                }
+              },
+              "queryRef": "Demand.Arrivals per hour",
+              "nativeQueryRef": "Arrivals per hour"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Peak hourly average"
+                }
+              },
+              "queryRef": "Demand.Peak hourly average",
+              "nativeQueryRef": "Peak hourly average"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demand"
+                    }
+                  },
+                  "Property": "Measured wait in minutes"
+                }
+              },
+              "queryRef": "Demand.Measured wait in minutes",
+              "nativeQueryRef": "Measured wait in minutes"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Iowa hourly demand  |  Detail'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

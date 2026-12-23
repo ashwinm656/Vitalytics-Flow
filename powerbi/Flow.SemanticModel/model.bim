@@ -1,0 +1,203 @@
+{
+  "name": "Flow",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Demand",
+        "columns": [
+          {
+            "name": "Month",
+            "sourceColumn": "Month",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Hour",
+            "sourceColumn": "Hour",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Volume",
+            "sourceColumn": "Volume",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Buckets",
+            "sourceColumn": "Buckets",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Measured",
+            "sourceColumn": "Measured",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WaitSum",
+            "sourceColumn": "WaitSum",
+            "dataType": "double",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Demand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Encoded = Text.Combine({",
+                "        \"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\"",
+                "    }),",
+                "    Rows = Json.Document(Binary.Decompress(Binary.FromText(Encoded, BinaryEncoding.Base64), Compression.Deflate)),",
+                "    Data = Table.FromRows(Rows, type table [Month = text, Hour = text, Volume = Int64.Type, Buckets = Int64.Type, Measured = Int64.Type, WaitSum = nullable number])",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Arrivals",
+            "expression": "SUM(Demand[Volume])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Hours observed",
+            "expression": "SUM(Demand[Buckets])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Arrivals per hour",
+            "expression": "DIVIDE([Arrivals], [Hours observed])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Peak hourly average",
+            "expression": "MAXX(VALUES(Demand[Hour]), [Arrivals per hour])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Measured wait in minutes",
+            "expression": "DIVIDE(SUM(Demand[WaitSum]), SUM(Demand[Measured]))",
+            "formatString": "0.00"
+          }
+        ]
+      },
+      {
+        "name": "Cohorts",
+        "columns": [
+          {
+            "name": "AgeBand",
+            "sourceColumn": "AgeBand",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Shift",
+            "sourceColumn": "Shift",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Visits",
+            "sourceColumn": "Visits",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WaitCount",
+            "sourceColumn": "WaitCount",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WaitSum",
+            "sourceColumn": "WaitSum",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StayCount",
+            "sourceColumn": "StayCount",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StaySum",
+            "sourceColumn": "StaySum",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Admissions",
+            "sourceColumn": "Admissions",
+            "dataType": "double",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Unseen",
+            "sourceColumn": "Unseen",
+            "dataType": "double",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Cohorts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Encoded = Text.Combine({",
+                "        \"bZS7bhsxEEX/ZVuvjHmTLFOkTLpUhku/YGAFGIbz++FcSqvdjQuZJjVzZ+bwUg8PE524TPP04/nz6WM5n5dpZqZyT3MT7X+11iZ97We5FVeJ1v9x7Oo9Pc6rxs+vp+VteUkFg4IxFMJzx/00c8wkKBVq7mSn8Ov8MRSKef82OAO5ERKKRO6MmLIDgSjt8n+/vbx+Tr1kVlLJ8twXtBFZr5p6jiPt/+Q/y/ty/tsBWGbT4dPGmvFcT2YHZtXQnBdD34KVS82iVqOwopc8zdG2MjdsAUKsaNhKAFHXTGlTVUINQEmkW5GVHGvBbFwzrOeMTlQDEIIZIpBKoFuRC76igvtB9VZq7spIoNYaY0KYYZ++AmTybwimnI4M81McCUodPgtMS2woL1iMTQl+YVw972VWgrVkULEM6hQtoVcfZtAg+AGHV99dFW74Bq+GK5DmiGYaitIYlmY8AS57jQs9y/NZbWB3Iowz3MG1wNc6cGyzV3jw55Ed4I+E8LsjOR9NNjzY3rODHHxiWonH1QPvTmTlFp5jOUpzdZg1MKrExTqCQfb5K7UGr3SbwxWOaZujrPowpMAyuk2/AJPq+F0QSCg0ynjcLrjQhmezTb291e9oXd/q4z8=\"",
+                "    }),",
+                "    Rows = Json.Document(Binary.Decompress(Binary.FromText(Encoded, BinaryEncoding.Base64), Compression.Deflate)),",
+                "    Data = Table.FromRows(Rows, type table [AgeBand = text, Shift = text, Visits = nullable number, WaitCount = nullable number, WaitSum = nullable number, StayCount = nullable number, StaySum = nullable number, Admissions = nullable number, Unseen = nullable number])",
+                "in",
+                "    Data"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total visits",
+            "expression": "SUM(Cohorts[Visits])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average wait minutes",
+            "expression": "DIVIDE(SUM(Cohorts[WaitSum]),SUM(Cohorts[WaitCount]))",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Average stay minutes",
+            "expression": "DIVIDE(SUM(Cohorts[StaySum]),SUM(Cohorts[StayCount]))",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Admission share",
+            "expression": "IF(COUNTBLANK(Cohorts[Admissions]) > 0, BLANK(), DIVIDE(SUM(Cohorts[Admissions]), [Total visits]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Left unseen",
+            "expression": "IF(COUNTBLANK(Cohorts[Unseen]) > 0, BLANK(), SUM(Cohorts[Unseen]))",
+            "formatString": "#,0"
+          }
+        ]
+      }
+    ]
+  }
+}

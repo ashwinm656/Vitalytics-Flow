@@ -1,0 +1,16 @@
+services:
+  flow:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BIND_HOST: 0.0.0.0
+      PORT: "8000"
+      PRODUCTION: "true"
+      WORKSPACE_PASSWORD: ${WORKSPACE_PASSWORD:?Set a 16-character or longer private workspace password in .env}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - flow_data:/data
+volumes:
+  flow_data: {}

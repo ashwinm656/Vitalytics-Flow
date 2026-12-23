@@ -1,0 +1,15 @@
+*
+!requirements.txt
+!run.py
+!cloud.py
+!engine.py
+!agents.py
+!team_api.py
+!reports.py
+!storage.py
+!datasets/
+!datasets/*.csv
+!public/
+!public/*
+!licenses/
+!licenses/*.txt
