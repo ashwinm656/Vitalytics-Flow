@@ -23,7 +23,18 @@ The platform enables healthcare administrators, operations analysts and decision
 By combining historical healthcare data with computational simulations and AI-driven analytical insights, Vitalytics Flow demonstrates how hospitals can evaluate operational strategies before implementing real-world changes.
 
 ---
+## 🚀 Live Application
 
+[![Live Demo](https://img.shields.io/badge/🚀_Launch_Vitalytics_Flow-Live_Demo-2EA44F?style=for-the-badge)](https://vitalytics-flow.onrender.com/)
+[![Deployment](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://vitalytics-flow.onrender.com/)
+
+**Experience Vitalytics Flow in real time.**
+
+Explore interactive healthcare analytics, 3D emergency department simulations, multi-agent AI, patient demand forecasting and resource optimization.
+
+🔗 **Live Website:** https://vitalytics-flow.onrender.com/
+
+> **Note:** The application is hosted on Render's free tier. The initial loading time may take approximately 30–60 seconds when the server is inactive.
 ## Problem Statement
 
 Emergency departments face several operational challenges that directly affect healthcare delivery and resource utilization.
