@@ -24,6 +24,7 @@ generation = secrets.token_hex(12)
 @dataclass
 class Ticket:
     review: Review
+    owner: object = field(default_factory=storage.visitor.get)
     touched: float = field(default_factory=time.monotonic)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
@@ -36,14 +37,22 @@ class Step(Strict):
 
 
 def revision():
-    return generation
+    owner = storage.visitor.get()
+    return owner.revision if owner else generation
 
 
 def clear_reviews():
     global generation
     with guard:
-        generation = secrets.token_hex(12)
-        reviews.clear()
+        owner = storage.visitor.get()
+        if owner is None:
+            generation = secrets.token_hex(12)
+            reviews.clear()
+        else:
+            owner.revision = secrets.token_hex(12)
+            for key, item in list(reviews.items()):
+                if item.owner is owner:
+                    reviews.pop(key)
 
 
 def stale():
@@ -71,7 +80,7 @@ def get_ticket(name):
     with guard:
         prune()
         ticket = reviews.get(name)
-        if not ticket:
+        if not ticket or ticket.owner is not storage.visitor.get():
             raise stale()
         return ticket
 
@@ -79,7 +88,7 @@ def get_ticket(name):
 @router.post("/start")
 def start(req: ReviewRequest):
     with storage.WRITE:
-        if req.revision != generation:
+        if req.revision != revision():
             raise stale()
         review = Review(req, storage.summary(req.settings.day), storage.series())
         ticket = Ticket(review)
@@ -87,7 +96,7 @@ def start(req: ReviewRequest):
         with guard:
             prune()
             if len(reviews) >= CAP:
-                available = [k for k, t in reviews.items() if not t.lock.locked()]
+                available = [k for k, t in reviews.items() if not t.lock.locked() and t.owner is storage.visitor.get()]
                 if not available:
                     raise ValueError("Too many active reviews. Wait for one to finish.")
                 reviews.pop(min(available, key=lambda k: reviews[k].touched))
@@ -130,5 +139,6 @@ def download(name: str):
 @router.post("/{name}/clear")
 def remove(name: str):
     with guard:
-        reviews.pop(name, None)
+        if name in reviews and reviews[name].owner is storage.visitor.get():
+            reviews.pop(name, None)
     return {"ok": True}

@@ -1,4 +1,4 @@
-"""Vitalytics Flow. Single workspace with optional public demo mode."""
+"""Vitalytics Flow. Optional public mode with one temporary workspace per browser."""
 
 import asyncio
 import csv
@@ -6,6 +6,7 @@ import io
 import os
 import secrets
 import tempfile
+import time
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from urllib.parse import urlparse
@@ -36,6 +37,25 @@ if hosted and not public_demo and len(password) < 16:
     raise RuntimeError("Set WORKSPACE_PASSWORD to 16+ characters or set PUBLIC_DEMO=true.")
 
 
+visitors = {}
+
+
+def session_for(req):
+    # Only the event loop updates the registry. Never use a cookie as a filename.
+    now = time.monotonic()
+    for key, item in list(visitors.items()):
+        if not item.busy and now - item.last >= 3600:
+            item.path.unlink(missing_ok=True)
+            del visitors[key]
+    key = req.cookies.get("flow_session")
+    if key not in visitors:
+        if len(visitors) >= 256:
+            return None, None
+        key = secrets.token_urlsafe(32)
+        visitors[key] = storage.Visitor()
+    return key, visitors[key]
+
+
 @asynccontextmanager
 async def lifespan(app):
     if not public_demo:
@@ -54,6 +74,7 @@ async def lifespan(app):
             yield
         finally:
             clear_reviews()
+            visitors.clear()
             storage.STATE, storage.DEMO, storage.ACTIVE = original
 
 
@@ -89,6 +110,13 @@ async def access(req: Request, next_handler):
                 storage.LIMIT if path == "/api/import" else 65536
             ):
                 return error("Request too large or missing length.", 413)
+    session = None
+    if public_demo and path.startswith("/api/"):
+        key, session = session_for(req)
+        if session is None:
+            return error("Demo is busy. Please try later.", 503)
+        session.busy += 1
+        token = storage.visitor.set(session)
     try:
         res = await next_handler(req)
     except Exception as ex:
@@ -96,6 +124,14 @@ async def access(req: Request, next_handler):
         return error(
             "The operation failed. Check your server settings and available disk space.", 500
         )
+    finally:
+        if session is not None:
+            storage.visitor.reset(token)
+            session.busy -= 1
+            session.last = time.monotonic()
+    if session is not None:
+        res.set_cookie("flow_session", key, httponly=True, secure=production,
+                       samesite="strict", max_age=3600)
     res.headers.update(
         {
             "Cache-Control": "no-store" if path.startswith("/api") else "no-cache",
@@ -159,8 +195,6 @@ def overview(day: str | None = None):
 
 @app.post("/api/import")
 async def upload(req: Request, fill: bool = False):
-    if public_demo:
-        return error("Uploads are disabled in the public demo.", 403)
     if not storage.WRITE.acquire(False):
         return error("Another import is active.", 409)
     try:
@@ -171,7 +205,7 @@ async def upload(req: Request, fill: bool = False):
                     f.write(block)
                     if f.tell() > storage.LIMIT:
                         return error("CSV exceeds 500 MB.", 413)
-            meta = await asyncio.to_thread(storage.build, path, storage.ACTIVE, False, fill)
+            meta = await asyncio.to_thread(storage.build, path, storage.active_path(), False, fill)
             clear_reviews()
             return meta
     finally:
@@ -180,10 +214,8 @@ async def upload(req: Request, fill: bool = False):
 
 @app.post("/api/reset")
 def reset():
-    if public_demo:
-        return error("Reset is disabled in the public demo.", 403)
     with storage.WRITE:
-        storage.ACTIVE.unlink(missing_ok=True)
+        storage.active_path().unlink(missing_ok=True)
         clear_reviews()
     return {"ok": True}
 

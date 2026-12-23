@@ -1,6 +1,9 @@
 """Streaming CSV -> on-disk DuckDB reduction -> read-only SQLite analysis tables."""
 
 import csv
+import secrets
+import time
+from contextvars import ContextVar
 import json
 import os
 import sqlite3
@@ -23,6 +26,22 @@ COHORT = "age_band shift visits known_wait wait_sum known_stay stay_sum admitted
 LIMIT = 500_000_000
 
 
+class Visitor:
+    def __init__(self):
+        self.path = STATE / (secrets.token_hex(24) + ".db")
+        self.revision = secrets.token_hex(12)
+        self.last = time.monotonic()
+        self.busy = 0
+
+
+visitor = ContextVar("visitor", default=None)
+
+
+def active_path():
+    session = visitor.get()
+    return session.path if session else ACTIVE
+
+
 def build(path, target, demo=False, fill=False):
     with open(path, encoding="utf-8-sig", newline="") as f:
         if len(f.readline(65537)) > 65536:
@@ -42,7 +61,11 @@ def build(path, target, demo=False, fill=False):
         with (
             closing(
                 duckdb.connect(
-                    config={"threads": 2, "memory_limit": "512MB", "temp_directory": tmp}
+                    config={
+                        "threads": 1 if visitor.get() else 2,
+                        "memory_limit": "160MB" if visitor.get() else "512MB",
+                        "temp_directory": tmp,
+                    }
                 )
             ) as conn,
             closing(sqlite3.connect(dest)) as db,
@@ -186,7 +209,9 @@ def init():
 
 
 def connect():
-    path = ACTIVE if ACTIVE.exists() else DEMO
+    path = active_path()
+    if not path.exists():
+        path = DEMO
     db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db
