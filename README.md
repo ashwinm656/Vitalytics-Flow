@@ -32,7 +32,7 @@ By combining historical healthcare data with computational simulations and AI-dr
 
 Explore interactive healthcare analytics, 3D emergency department simulations, multi-agent AI, patient demand forecasting and resource optimization.
 
-🔗 **Live Website:** https://vitalytics-flow.onrender.com/
+🔗 **Live Website:** [https://vitalytics-flow.onrender.com/](https://ashwinm656.github.io/Vitalytics-Flow/)
 
 > **Note:** The application is hosted on Render's free tier. The initial loading time may take approximately 30–60 seconds when the server is inactive.
 ## Problem Statement
